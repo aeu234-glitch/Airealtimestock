@@ -1,0 +1,875 @@
+<!DOCTYPE html>
+
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>JP免許試験 | Japanese Driving Test</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Noto+Sans+JP:wght@300;400;700&family=Sarabun:wght@300;400;600;700&display=swap" rel="stylesheet">
+<style>
+/* ════════════════════════════════════ RESET */
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html{font-size:16px;scroll-behavior:smooth}
+body{font-family:'Sarabun','Noto Sans JP',sans-serif;min-height:100vh;overflow-x:hidden;line-height:1.6}
+button{font-family:inherit;cursor:pointer}
+::-webkit-scrollbar{width:4px}
+::-webkit-scrollbar-track{background:var(--bg2)}
+::-webkit-scrollbar-thumb{background:var(--blue);border-radius:2px}
+
+/* ════════════════════════════════════ TOKENS */
+:root{
+–bg1:#060a12; –bg2:#0b1120; –card:rgba(11,24,50,.75);
+–blue:#00d4ff; –cyan:#00fff7; –green:#00ff88; –red:#ff3366;
+–t1:#e8f4ff; –t2:#7ba8cc; –tm:#3a5580;
+–b1:rgba(0,212,255,.12); –b2:rgba(0,212,255,.25);
+–sh:0 8px 32px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.04);
+–r:14px; –tr:.22s cubic-bezier(.4,0,.2,1);
+}
+.light{
+–bg1:#f0f4ff; –bg2:#e4eaf8; –card:rgba(255,255,255,.82);
+–t1:#0d1a30; –t2:#2a4a7f; –tm:#8099bb;
+–b1:rgba(0,100,200,.1); –b2:rgba(0,100,200,.2);
+–sh:0 4px 24px rgba(0,0,0,.08),inset 0 1px 0 rgba(255,255,255,.8);
+}
+
+/* ════════════════════════════════════ BASE */
+body{background:var(–bg1);color:var(–t1);transition:background .3s,color .3s}
+
+/* ════════════════════════════════════ SCREENS */
+.screen{display:none;min-height:100vh;animation:scIn .35s ease both}
+.screen.on{display:block}
+#s-result.on{display:flex;flex-direction:column;align-items:center}
+@keyframes scIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+
+/* ════════════════════════════════════ TOPBAR */
+.topbar{
+position:sticky;top:0;z-index:100;
+display:flex;align-items:center;justify-content:space-between;
+padding:11px 18px;
+background:rgba(6,10,18,.9);
+backdrop-filter:blur(16px);
+border-bottom:1px solid var(–b1);
+transition:background .3s;
+}
+.light .topbar{background:rgba(240,244,255,.92)}
+.logo{display:flex;align-items:center;gap:8px;font-family:‘Orbitron’,sans-serif;font-size:1.05rem;font-weight:700}
+.logo-k{font-size:1.5rem;filter:drop-shadow(0 0 8px var(–blue))}
+.logo-a{color:var(–blue)}
+.top-btns{display:flex;gap:8px}
+.ibtn{
+width:38px;height:38px;border-radius:8px;
+border:1px solid var(–b1);background:rgba(0,212,255,.05);
+color:var(–t2);display:flex;align-items:center;justify-content:center;
+font-size:1rem;transition:var(–tr);
+}
+.ibtn:hover{border-color:var(–blue);color:var(–blue)}
+
+/* ════════════════════════════════════ HERO */
+.hero{position:relative;padding:36px 18px 28px;overflow:hidden}
+.grid-bg{
+position:absolute;inset:0;pointer-events:none;
+background-image:
+linear-gradient(rgba(0,212,255,.04) 1px,transparent 1px),
+linear-gradient(90deg,rgba(0,212,255,.04) 1px,transparent 1px);
+background-size:40px 40px;
+}
+.light .grid-bg{
+background-image:
+linear-gradient(rgba(0,100,200,.04) 1px,transparent 1px),
+linear-gradient(90deg,rgba(0,100,200,.04) 1px,transparent 1px);
+}
+.hero-badge{
+display:inline-block;font-size:.72rem;font-weight:600;letter-spacing:.05em;
+color:var(–blue);border:1px solid var(–b2);
+background:rgba(0,212,255,.08);padding:4px 12px;border-radius:20px;margin-bottom:14px;
+}
+.hero-jp{font-family:‘Noto Sans JP’,sans-serif;font-size:1.9rem;font-weight:700;line-height:1.2}
+.hero-sub{font-family:‘Orbitron’,sans-serif;font-size:.75rem;color:var(–blue);letter-spacing:.08em;margin-bottom:6px}
+.hero-desc{font-size:.88rem;color:var(–t2);margin-bottom:22px}
+.stats-row{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.stat-chip{background:rgba(0,212,255,.05);border:1px solid var(–b1);border-radius:10px;padding:12px 6px;text-align:center}
+.stat-n{display:block;font-family:‘Orbitron’,sans-serif;font-size:1.3rem;font-weight:700;color:var(–blue)}
+.stat-l{display:block;font-size:.68rem;color:var(–tm);margin-top:3px}
+
+/* ════════════════════════════════════ SECTIONS */
+.sec{padding:18px 18px}
+.sec-t{
+font-family:‘Orbitron’,sans-serif;font-size:.72rem;font-weight:700;
+letter-spacing:.15em;color:var(–t2);text-transform:uppercase;
+margin-bottom:14px;display:flex;align-items:center;gap:8px;
+}
+.sec-t::before{content:””;display:block;width:3px;height:14px;background:var(–blue);border-radius:2px;box-shadow:0 0 6px var(–blue)}
+
+/* ════════════════════════════════════ CATEGORY CARDS */
+.cat-grid{display:flex;flex-direction:column;gap:12px}
+.cat-card{
+display:flex;align-items:center;gap:14px;padding:16px 14px;
+background:var(–card);border:1px solid var(–b1);
+border-radius:var(–r);cursor:pointer;transition:var(–tr);
+backdrop-filter:blur(12px);position:relative;overflow:hidden;
+-webkit-user-select:none;user-select:none;
+}
+.cat-card:active{transform:scale(.98)}
+.cat-card:hover{border-color:var(–blue);box-shadow:0 0 20px rgba(0,212,255,.2);transform:translateY(-2px)}
+.cat-full{border-color:rgba(0,212,255,.25);background:linear-gradient(135deg,rgba(0,50,100,.5),rgba(0,100,180,.2))}
+.light .cat-full{background:linear-gradient(135deg,rgba(200,230,255,.8),rgba(180,210,255,.6))}
+.cat-fbadge{
+position:absolute;top:10px;right:10px;
+font-size:.6rem;font-family:‘Orbitron’,sans-serif;font-weight:700;
+padding:3px 8px;border-radius:10px;background:var(–blue);color:#060a12;
+}
+.cat-icon{
+width:48px;height:48px;flex-shrink:0;display:flex;align-items:center;
+justify-content:center;font-size:1.8rem;
+background:rgba(0,212,255,.08);border-radius:10px;border:1px solid var(–b1);
+}
+.cat-nm{display:block;font-size:.98rem;font-weight:600}
+.cat-jp{display:block;font-size:.72rem;color:var(–tm);font-family:‘Noto Sans JP’}
+.cat-cnt{display:block;font-size:.72rem;color:var(–blue);font-family:‘Orbitron’,sans-serif;margin-top:2px}
+.cat-arr{font-size:1.1rem;color:var(–tm);transition:var(–tr)}
+.cat-card:hover .cat-arr{color:var(–blue);transform:translateX(4px)}
+
+/* ════════════════════════════════════ HISTORY */
+.hist-list{display:flex;flex-direction:column;gap:8px;padding-bottom:16px}
+.hist-item{
+display:flex;align-items:center;justify-content:space-between;
+padding:10px 12px;border-radius:8px;
+background:rgba(0,212,255,.04);border-left:3px solid;
+}
+.hist-pass{border-left-color:var(–green)}
+.hist-fail{border-left-color:var(–red)}
+.hist-cat{font-size:.85rem;font-weight:600}
+.hist-date{font-size:.68rem;color:var(–tm)}
+.hist-pct{font-family:‘Orbitron’,sans-serif;font-size:1.1rem;font-weight:700;color:var(–blue)}
+.hist-v{font-size:.68rem;font-weight:700}
+.vpass{color:var(–green)}.vfail{color:var(–red)}
+.empty{text-align:center;color:var(–tm);font-size:.85rem;padding:16px}
+
+/* ════════════════════════════════════ EXAM HEADER */
+.exam-hd{
+position:sticky;top:0;z-index:100;
+display:flex;align-items:center;gap:10px;padding:10px 14px;
+background:rgba(6,10,18,.92);backdrop-filter:blur(16px);
+border-bottom:1px solid var(–b1);
+}
+.light .exam-hd{background:rgba(240,244,255,.95)}
+.back-btn{
+width:36px;height:36px;border-radius:8px;flex-shrink:0;
+border:1px solid var(–b1);background:rgba(0,212,255,.05);
+color:var(–t2);display:flex;align-items:center;justify-content:center;transition:var(–tr);
+}
+.back-btn:hover{border-color:var(–blue);color:var(–blue)}
+.exam-meta{flex:1}
+.exam-cat-lbl{font-size:.85rem;font-weight:600}
+.timer{display:flex;align-items:center;gap:4px;color:var(–blue);font-family:‘Orbitron’,sans-serif;font-size:.8rem}
+.score-badge{
+font-family:‘Orbitron’,sans-serif;font-size:.95rem;font-weight:700;color:var(–blue);
+background:rgba(0,212,255,.1);border:1px solid var(–b2);
+padding:5px 10px;border-radius:8px;white-space:nowrap;
+}
+
+/* ════════════════════════════════════ PROGRESS */
+.prog-wrap{display:flex;align-items:center;gap:10px;padding:8px 14px}
+.prog-track{flex:1;height:4px;border-radius:2px;background:var(–b1);overflow:hidden}
+.prog-fill{height:100%;border-radius:2px;background:linear-gradient(90deg,var(–blue),var(–cyan));box-shadow:0 0 6px var(–blue);transition:width .4s ease}
+.prog-lbl{font-family:‘Orbitron’,sans-serif;font-size:.68rem;color:var(–tm);white-space:nowrap}
+
+/* ════════════════════════════════════ QUESTION CARD */
+.qstage{padding:12px 14px}
+.qcard{
+background:var(–card);border:1px solid var(–b1);
+border-radius:18px;padding:22px 18px;
+backdrop-filter:blur(16px);box-shadow:var(–sh);
+}
+.q-num{font-family:‘Orbitron’,sans-serif;font-size:.7rem;color:var(–blue);letter-spacing:.1em;margin-bottom:10px;opacity:.7}
+.q-txt{font-size:1rem;font-weight:600;line-height:1.65;margin-bottom:22px}
+.choices{display:flex;flex-direction:column;gap:10px}
+.choice{
+width:100%;padding:13px 15px;text-align:left;
+font-family:‘Sarabun’,‘Noto Sans JP’,sans-serif;font-size:.93rem;font-weight:500;
+line-height:1.4;border-radius:10px;transition:all .18s;
+background:rgba(255,255,255,.04);border:1px solid var(–b1);color:var(–t1);
+}
+.light .choice{background:rgba(0,0,0,.03)}
+.choice:not(:disabled):hover{background:rgba(0,212,255,.08);border-color:var(–blue);transform:translateX(4px)}
+.choice:not(:disabled):active{transform:scale(.98)}
+.choice:disabled{cursor:default}
+.c-ok{background:rgba(0,255,136,.12)!important;border-color:var(–green)!important;color:var(–green)!important;box-shadow:0 0 10px rgba(0,255,136,.2)}
+.c-ng{background:rgba(255,51,102,.12)!important;border-color:var(–red)!important;color:var(–red)!important}
+.c-dim{opacity:.35}
+
+/* exp */
+.exp{
+margin-top:18px;padding:14px;border-radius:10px;
+background:rgba(0,212,255,.06);border:1px solid var(–b2);
+animation:fadeUp .35s ease;display:none;
+}
+.exp.on{display:block}
+@keyframes fadeUp{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+.exp-hd{display:flex;align-items:center;gap:8px;margin-bottom:8px}
+.exp-ico{
+width:22px;height:22px;border-radius:50%;display:flex;align-items:center;
+justify-content:center;font-size:.72rem;font-weight:700;flex-shrink:0;
+}
+.ico-ok{background:var(–green);color:#000}.ico-ng{background:var(–red);color:#fff}
+.exp-lbl{font-family:‘Orbitron’,sans-serif;font-size:.72rem;letter-spacing:.05em;color:var(–t2)}
+.exp-txt{font-size:.86rem;color:var(–t2);line-height:1.7}
+
+/* ════════════════════════════════════ NAV */
+.exam-nav{
+display:flex;align-items:center;justify-content:space-between;
+padding:12px 14px 32px;gap:10px;
+}
+.nav-btn{
+display:flex;align-items:center;gap:5px;padding:10px 14px;
+font-family:‘Sarabun’,sans-serif;font-size:.85rem;font-weight:600;
+border-radius:8px;white-space:nowrap;transition:var(–tr);
+border:1px solid var(–b1);background:rgba(0,212,255,.05);color:var(–t2);
+}
+.nav-btn:disabled{opacity:.3;cursor:default}
+.nav-btn:not(:disabled):hover{border-color:var(–blue);color:var(–blue)}
+.nav-next{background:rgba(0,212,255,.1);border-color:var(–b2);color:var(–blue)}
+.nav-submit{background:linear-gradient(135deg,var(–blue),var(–cyan))!important;color:#060a12!important;border-color:transparent!important;font-weight:700!important;box-shadow:0 0 18px rgba(0,212,255,.35)!important}
+.dots{display:flex;gap:5px;align-items:center;flex-wrap:wrap;justify-content:center;max-width:140px}
+.dot{width:8px;height:8px;border-radius:50%;background:var(–b1);cursor:pointer;transition:all .18s}
+.dot-cur{background:var(–blue);box-shadow:0 0 6px var(–blue);transform:scale(1.4)}
+.dot-ok{background:var(–green)}.dot-ng{background:var(–red)}
+.dot-count{font-family:‘Orbitron’,sans-serif;font-size:.68rem;color:var(–tm)}
+
+/* ════════════════════════════════════ RESULT */
+.result-wrap{
+display:flex;flex-direction:column;align-items:center;
+padding:24px 18px 48px;gap:22px;width:100%;max-width:440px;
+}
+.ring-wrap{position:relative;width:156px;height:156px}
+.ring-svg{width:100%;height:100%;transform:rotate(-90deg)}
+.ring-bg{fill:none;stroke:var(–b1);stroke-width:8}
+.ring-fg{fill:none;stroke-width:8;stroke-linecap:round;transition:stroke-dashoffset 1.4s ease,stroke .5s}
+.ring-center{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px}
+.ring-pct{font-family:‘Orbitron’,sans-serif;font-size:1.9rem;font-weight:900;line-height:1}
+.ring-verd{font-family:‘Orbitron’,sans-serif;font-size:.72rem;font-weight:700}
+.verd-pass{color:var(–green)}.verd-fail{color:var(–red)}
+.res-rank{
+font-size:1rem;font-weight:600;
+background:rgba(0,212,255,.06);border:1px solid var(–b1);
+padding:8px 20px;border-radius:20px;
+}
+.res-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;width:100%}
+.res-stat{background:var(–card);border:1px solid var(–b1);border-radius:10px;padding:13px 6px;text-align:center}
+.rs-v{display:block;font-family:‘Orbitron’,sans-serif;font-size:1.2rem;font-weight:700;color:var(–blue)}
+.rs-l{display:block;font-size:.62rem;color:var(–tm);margin-top:4px}
+.res-acts{display:flex;flex-direction:column;gap:10px;width:100%}
+.btn-p{width:100%;padding:14px;border-radius:10px;font-size:.95rem;font-weight:700;transition:var(–tr);border:none;background:linear-gradient(135deg,var(–blue),var(–cyan));color:#060a12;box-shadow:0 0 18px rgba(0,212,255,.3)}
+.btn-p:hover{box-shadow:0 0 28px rgba(0,212,255,.5);transform:translateY(-1px)}
+.btn-s{width:100%;padding:14px;border-radius:10px;font-size:.95rem;font-weight:700;transition:var(–tr);background:rgba(0,212,255,.1);color:var(–blue);border:1px solid var(–b2)!important}
+.btn-s:hover{background:rgba(0,212,255,.18)}
+.btn-g{width:100%;padding:14px;border-radius:10px;font-size:.95rem;font-weight:700;transition:var(–tr);background:transparent;color:var(–tm);border:1px solid var(–b1)!important}
+.btn-g:hover{color:var(–t2)}
+
+/* ════════════════════════════════════ REVIEW */
+.review-hd{
+position:sticky;top:0;z-index:100;
+display:flex;align-items:center;gap:12px;padding:10px 14px;
+background:rgba(6,10,18,.92);backdrop-filter:blur(16px);
+border-bottom:1px solid var(–b1);
+}
+.light .review-hd{background:rgba(240,244,255,.95)}
+.review-title{font-family:‘Orbitron’,sans-serif;font-size:.85rem;font-weight:700;letter-spacing:.08em}
+.review-list{padding:14px 14px 48px;display:flex;flex-direction:column;gap:14px}
+.rv-item{background:var(–card);border-radius:14px;padding:16px 14px;border-left:4px solid;backdrop-filter:blur(12px)}
+.rv-ok{border-left-color:var(–green)}.rv-ng{border-left-color:var(–red)}
+.rv-qrow{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
+.rv-qnum{font-family:‘Orbitron’,sans-serif;font-size:.68rem;color:var(–tm);letter-spacing:.1em}
+.rv-badge{width:22px;height:22px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:.7rem;font-weight:700}
+.rb-ok{background:var(–green);color:#000}.rb-ng{background:var(–red);color:#fff}
+.rv-qt{font-size:.92rem;font-weight:600;line-height:1.5;margin-bottom:12px}
+.rv-choices{display:flex;flex-direction:column;gap:6px;margin-bottom:12px}
+.rv-choice{font-size:.82rem;padding:8px 11px;border-radius:8px;color:var(–t2);background:rgba(255,255,255,.03);border:1px solid var(–b1)}
+.rv-ok-c{background:rgba(0,255,136,.1)!important;border-color:var(–green)!important;color:var(–green)!important}
+.rv-ng-c{background:rgba(255,51,102,.1)!important;border-color:var(–red)!important;color:var(–red)!important;text-decoration:line-through}
+.rv-exp{font-size:.8rem;color:var(–t2);line-height:1.7;padding:10px 12px;background:rgba(0,212,255,.05);border-radius:8px;border:1px solid var(–b1)}
+.rv-exp-l{font-weight:700;color:var(–blue);margin-right:5px}
+
+/* ════════════════════════════════════ MODAL */
+.modal-ov{
+position:fixed;inset:0;background:rgba(0,0,0,.7);backdrop-filter:blur(8px);
+z-index:9000;display:none;align-items:flex-end;justify-content:center;
+}
+.modal-ov.on{display:flex}
+.modal-box{
+background:var(–bg2);border:1px solid var(–b2);
+border-radius:20px 20px 0 0;padding:22px 18px 40px;
+width:100%;max-width:480px;position:relative;
+animation:slideUp .3s ease;
+}
+@keyframes slideUp{from{transform:translateY(40px);opacity:0}to{transform:translateY(0);opacity:1}}
+.modal-t{font-family:‘Orbitron’,sans-serif;font-size:.8rem;letter-spacing:.08em;color:var(–t2);text-align:center;margin-bottom:18px}
+.lang-opts{display:flex;flex-direction:column;gap:10px}
+.lang-opt{
+width:100%;padding:14px;font-size:1rem;font-weight:600;color:var(–t1);
+background:rgba(0,212,255,.05);border:1px solid var(–b1);
+border-radius:10px;transition:var(–tr);
+}
+.lang-opt:hover{border-color:var(–blue);color:var(–blue)}
+.modal-close{
+position:absolute;top:14px;right:14px;width:30px;height:30px;border-radius:50%;
+border:1px solid var(–b1);background:transparent;color:var(–tm);
+display:flex;align-items:center;justify-content:center;font-size:.8rem;transition:var(–tr);
+}
+.modal-close:hover{border-color:var(–blue);color:var(–blue)}
+
+@media(max-width:360px){
+.res-grid{grid-template-columns:repeat(2,1fr)}
+.hero-jp{font-size:1.6rem}
+.stat-n{font-size:1.1rem}
+}
+</style>
+
+</head>
+<body>
+
+<!-- ══════════════════════════════════════ HOME -->
+
+<div id="s-home" class="screen on">
+  <div class="topbar">
+    <div class="logo"><span class="logo-k">免</span><span>JP<span class="logo-a">試験 By SUNDOWN</span></span></div>
+    <div class="top-btns">
+      <button class="ibtn" id="btnLang">🇹🇭</button>
+      <button class="ibtn" id="btnTheme">☀️</button>
+    </div>
+  </div>
+  <div class="hero">
+    <div class="grid-bg"></div>
+    <div class="hero-badge" id="hBadge">🇯🇵 ระบบข้อสอบใบขับขี่ญี่ปุ่น</div>
+    <h1 class="hero-jp">日本運転免許</h1>
+    <div class="hero-sub">JAPANESE DRIVING LICENSE</div>
+    <p class="hero-desc" id="hDesc">ฝึกทำข้อสอบ · สุ่มข้อ · จับเวลา · มีเฉลย</p>
+    <div class="stats-row">
+      <div class="stat-chip"><span class="stat-n" id="stTotal">30</span><span class="stat-l" id="stTotalL">ข้อทั้งหมด</span></div>
+      <div class="stat-chip"><span class="stat-n" id="stBest">--</span><span class="stat-l" id="stBestL">คะแนนสูงสุด</span></div>
+      <div class="stat-chip"><span class="stat-n" id="stAtt">0</span><span class="stat-l" id="stAttL">ครั้งที่สอบ</span></div>
+    </div>
+  </div>
+  <div class="sec">
+    <div class="sec-t" id="secCat">เลือกหมวดข้อสอบ</div>
+    <div class="cat-grid">
+      <div class="cat-card" onclick="startExam('signs')">
+        <div class="cat-icon">🚦</div>
+        <div style="flex:1">
+          <span class="cat-nm" id="cSigns">ป้ายจราจร</span>
+          <span class="cat-jp">道路標識</span>
+          <span class="cat-cnt" id="cSignsCnt">10 ข้อ</span>
+        </div>
+        <span class="cat-arr">→</span>
+      </div>
+      <div class="cat-card" onclick="startExam('safety')">
+        <div class="cat-icon">🛡️</div>
+        <div style="flex:1">
+          <span class="cat-nm" id="cSafety">ความปลอดภัย</span>
+          <span class="cat-jp">安全運転</span>
+          <span class="cat-cnt" id="cSafetyCnt">10 ข้อ</span>
+        </div>
+        <span class="cat-arr">→</span>
+      </div>
+      <div class="cat-card cat-full" onclick="startExam('full')">
+        <div class="cat-fbadge" id="fBadge">สอบจริง</div>
+        <div class="cat-icon">📋</div>
+        <div style="flex:1">
+          <span class="cat-nm" id="cFull">สอบจริง 30 ข้อ</span>
+          <span class="cat-jp">本番試験</span>
+          <span class="cat-cnt" id="cFullCnt">30 ข้อ · 30 นาที</span>
+        </div>
+        <span class="cat-arr">→</span>
+      </div>
+    </div>
+  </div>
+  <div class="sec">
+    <div class="sec-t" id="secHist">ประวัติคะแนน</div>
+    <div class="hist-list" id="histList"></div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════ EXAM -->
+
+<div id="s-exam" class="screen">
+  <div class="exam-hd">
+    <button class="back-btn" onclick="goHome()">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="15,18 9,12 15,6"/></svg>
+    </button>
+    <div class="exam-meta">
+      <div class="exam-cat-lbl" id="examCatLbl"></div>
+      <div class="timer">
+        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12,6 12,12 16,14"/></svg>
+        <span id="timerEl">00:00</span>
+      </div>
+    </div>
+    <div class="score-badge"><span id="liveScore">0</span><span style="color:rgba(0,212,255,.4);margin:0 2px">/</span><span id="liveTot">0</span></div>
+  </div>
+  <div class="prog-wrap">
+    <div class="prog-track"><div class="prog-fill" id="progFill" style="width:0%"></div></div>
+    <div class="prog-lbl" id="progLbl">0 / 0</div>
+  </div>
+  <div class="qstage">
+    <div class="qcard">
+      <div class="q-num" id="qNum">Q.01</div>
+      <div class="q-txt" id="qTxt"></div>
+      <div class="choices" id="choices"></div>
+      <div class="exp" id="expPanel">
+        <div class="exp-hd">
+          <div class="exp-ico" id="expIco"></div>
+          <div class="exp-lbl" id="expLbl">คำอธิบาย</div>
+        </div>
+        <div class="exp-txt" id="expTxt"></div>
+      </div>
+    </div>
+  </div>
+  <div class="exam-nav">
+    <button class="nav-btn" id="btnPrev" onclick="navPrev()" disabled>
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="15,18 9,12 15,6"/></svg>
+      <span id="prevTxt">ก่อนหน้า</span>
+    </button>
+    <div class="dots" id="dotsEl"></div>
+    <button class="nav-btn nav-next" id="btnNext" onclick="navNext()">
+      <span id="nextTxt">ถัดไป</span>
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="9,18 15,12 9,6"/></svg>
+    </button>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════ RESULT -->
+
+<div id="s-result" class="screen">
+  <div class="result-wrap">
+    <div class="ring-wrap">
+      <svg class="ring-svg" viewBox="0 0 120 120">
+        <circle class="ring-bg" cx="60" cy="60" r="52"/>
+        <circle class="ring-fg" id="ringFg" cx="60" cy="60" r="52"
+          stroke-dasharray="326.73" stroke-dashoffset="326.73"/>
+      </svg>
+      <div class="ring-center">
+        <span class="ring-pct" id="resPct">0%</span>
+        <span class="ring-verd" id="resVerd"></span>
+      </div>
+    </div>
+    <div class="res-rank" id="resRank"></div>
+    <div class="res-grid">
+      <div class="res-stat"><span class="rs-v" id="rsOk">0</span><span class="rs-l" id="rsOkL">ถูก</span></div>
+      <div class="res-stat"><span class="rs-v" id="rsNg">0</span><span class="rs-l" id="rsNgL">ผิด</span></div>
+      <div class="res-stat"><span class="rs-v" id="rsTime">0:00</span><span class="rs-l" id="rsTimeL">เวลา</span></div>
+      <div class="res-stat"><span class="rs-v" id="rsBest">--</span><span class="rs-l" id="rsBestL">สูงสุด</span></div>
+    </div>
+    <div class="res-acts">
+      <button class="btn-p" id="btnReview" onclick="goReview()"></button>
+      <button class="btn-s" id="btnRetry" onclick="retryExam()"></button>
+      <button class="btn-g" id="btnHome2" onclick="goHome()"></button>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════ REVIEW -->
+
+<div id="s-review" class="screen">
+  <div class="review-hd">
+    <button class="back-btn" onclick="show('s-result')">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="15,18 9,12 15,6"/></svg>
+    </button>
+    <div class="review-title" id="reviewTitleEl"></div>
+  </div>
+  <div class="review-list" id="reviewList"></div>
+</div>
+
+<!-- ══════════════════════════════════════ LANG MODAL -->
+
+<div class="modal-ov" id="langModal" onclick="if(event.target===this)closeLang()">
+  <div class="modal-box">
+    <div class="modal-t">Language / ภาษา / 言語</div>
+    <div class="lang-opts">
+      <button class="lang-opt" onclick="setLang('th')">🇹🇭 ภาษาไทย</button>
+      <button class="lang-opt" onclick="setLang('en')">🇬🇧 English</button>
+      <button class="lang-opt" onclick="setLang('ja')">🇯🇵 日本語</button>
+    </div>
+    <button class="modal-close" onclick="closeLang()">✕</button>
+  </div>
+</div>
+
+<script>
+// ══════════════════════════════════════
+// QUESTIONS
+// ══════════════════════════════════════
+const QDB = [
+  {id:1,cat:"signs",q:{th:"ป้ายวงกลมสีแดงในญี่ปุ่น หมายถึงอะไร?",en:"Red circle sign in Japan means?",ja:"赤い丸の標識の意味は？"},ch:{th:["บังคับให้ทำ","ห้าม / ห้ามผ่าน","เส้นทางพิเศษ","เขตก่อสร้าง"],en:["Mandatory","Prohibition","Special route","Construction"],ja:["義務","禁止","特別ルート","工事"]},ans:1,exp:{th:"วงกลมแดงคือป้ายห้าม (禁止) เช่น ห้ามเข้า ห้ามแซง",en:"Red circle = prohibition sign. No entry, no passing, etc.",ja:"赤い丸は規制標識。進入禁止・追い越し禁止など。"}},
+  {id:2,cat:"signs",q:{th:"ป้ายสามเหลี่ยมสีเหลืองหมายถึงอะไร?",en:"Yellow triangle sign means?",ja:"黄色い三角の標識は？"},ch:{th:["บังคับ","ห้าม","เตือน","แนะนำ"],en:["Mandatory","Prohibition","Warning","Advisory"],ja:["義務","禁止","警告","案内"]},ans:2,exp:{th:"สามเหลี่ยมเหลืองคือป้ายเตือน (警戒標識) แจ้งอันตรายข้างหน้า",en:"Yellow triangle = warning sign. Danger ahead.",ja:"黄色三角は警戒標識。前方の危険を知らせる。"}},
+  {id:3,cat:"signs",q:{th:"ป้าย '一時停止' หมายความว่าอะไร?",en:"What does '一時停止' mean?",ja:"「一時停止」の意味は？"},ch:{th:["ลดความเร็ว","หยุดชั่วคราว","ห้ามจอด","เลี้ยวได้"],en:["Slow down","Temporary stop","No parking","Turn allowed"],ja:["速度低下","一時停止","駐車禁止","曲がれる"]},ans:1,exp:{th:"ต้องหยุดรถสนิทก่อนเส้นหยุด มองซ้ายขวาก่อนขับต่อ",en:"Come to a complete stop before the line, check both ways.",ja:"停止線の手前で完全停止し、安全確認後に発進。"}},
+  {id:4,cat:"signs",q:{th:"เส้นเหลืองต่อเนื่องกลางถนนหมายความว่าอะไร?",en:"Solid yellow center line means?",ja:"黄色い実線の中央線は？"},ch:{th:["แซงได้","ห้ามแซง","เลนรถหนัก","ช่องทางพิเศษ"],en:["Passing OK","No passing","Heavy vehicle","Special lane"],ja:["追い越し可","追い越し禁止","大型車専用","特別レーン"]},ans:1,exp:{th:"เส้นเหลืองต่อเนื่อง ห้ามข้ามไปแซงโดยเด็ดขาด",en:"Solid yellow = absolutely no overtaking.",ja:"黄色い実線は追い越し禁止。"}},
+  {id:5,cat:"signs",q:{th:"ป้าย '徐行' กำหนดความเร็วสูงสุดเท่าใด?",en:"Speed required by '徐行'?",ja:"「徐行」の速度は？"},ch:{th:["30 กม./ชม.","20 กม./ชม.","10 กม./ชม. หรือน้อยกว่า","ไม่มีกำหนด"],en:["30 km/h","20 km/h","10 km/h or less","No limit"],ja:["30km/h","20km/h","10km/h以下","制限なし"]},ans:2,exp:{th:"徐行 = ขับช้าพอหยุดได้ทันที ประมาณ 10 กม./ชม. หรือช้ากว่า",en:"徐行 = slow enough to stop immediately, ~10 km/h.",ja:"すぐに停止できる速度（10km/h以下）で走行。"}},
+  {id:6,cat:"signs",q:{th:"ป้าย P สีน้ำเงินหมายความว่าอะไร?",en:"Blue 'P' sign means?",ja:"青いP標識の意味は？"},ch:{th:["ห้ามจอด","จอดได้","พื้นที่ชำระเงิน","จอดฉุกเฉิน"],en:["No parking","Parking allowed","Pay area","Emergency"],ja:["駐車禁止","駐車可能","有料区域","緊急停車"]},ans:1,exp:{th:"P สีน้ำเงินคือบริเวณที่อนุญาตให้จอดรถได้",en:"Blue P = designated parking area, parking permitted.",ja:"青いP標識は駐車可能な場所を示す。"}},
+  {id:7,cat:"signs",q:{th:"ไฟเหลืองที่สัญญาณไฟจราจรหมายถึงอะไร?",en:"Yellow traffic light means?",ja:"黄色信号の意味は？"},ch:{th:["รีบผ่านแยก","หยุดถ้าหยุดได้อย่างปลอดภัย","เร่งความเร็ว","รอ 3 วินาที"],en:["Rush through","Stop if safe","Accelerate","Wait 3 sec"],ja:["急いで通過","安全に停止","加速","3秒待つ"]},ans:1,exp:{th:"ไฟเหลืองให้หยุดถ้าทำได้อย่างปลอดภัย ไม่ใช่สัญญาณเร่งรีบ",en:"Yellow = stop if safely possible. Not a signal to speed up.",ja:"安全に停止できれば停まること。加速は禁止。"}},
+  {id:8,cat:"signs",q:{th:"ป้าย STOP ในญี่ปุ่นมีรูปร่างอย่างไร?",en:"Shape of STOP sign in Japan?",ja:"日本のSTOP標識の形は？"},ch:{th:["วงกลม","สามเหลี่ยม","แปดเหลี่ยม","สี่เหลี่ยม"],en:["Circle","Triangle","Octagon","Square"],ja:["円","三角","八角形","四角"]},ans:2,exp:{th:"ป้ายหยุด (止まれ) ในญี่ปุ่นเป็นรูปแปดเหลี่ยมสีแดง",en:"Japan STOP sign is a red octagon.",ja:"「止まれ」標識は赤い八角形。"}},
+  {id:9,cat:"signs",q:{th:"ตัวเลขในวงกลมสีแดงบนป้ายขาว หมายถึงอะไร?",en:"Number in red circle on white sign?",ja:"白い標識の赤い円の数字は？"},ch:{th:["ความเร็วขั้นต่ำ","ความเร็วสูงสุด","ระยะทาง","น้ำหนัก"],en:["Min speed","Max speed","Distance","Weight"],ja:["最低速度","最高速度","距離","重量"]},ans:1,exp:{th:"ตัวเลขในวงกลมแดง = ขีดจำกัดความเร็วสูงสุด เช่น 50 = ไม่เกิน 50 กม./ชม.",en:"Number in red circle = maximum speed limit.",ja:"赤い円の数字は最高速度制限。"}},
+  {id:10,cat:"signs",q:{th:"ป้ายวงกลมน้ำเงินพร้อมลูกศรชี้ขึ้นหมายความว่าอะไร?",en:"Blue circle with upward arrow?",ja:"青い円に上矢印の標識は？"},ch:{th:["ห้ามเลี้ยว","ตรงไปเท่านั้น","ทางเบี่ยง","เลนด่วน"],en:["No turning","Straight only","Detour","Fast lane"],ja:["曲がれない","直進のみ","迂回路","追い越し車線"]},ans:1,exp:{th:"วงกลมน้ำเงินคือป้ายบังคับ ลูกศรขึ้น = ต้องตรงไปเท่านั้น",en:"Blue circle = mandatory direction. Upward = go straight only.",ja:"青い指示標識。上矢印は直進のみ。"}},
+  {id:11,cat:"safety",q:{th:"ในญี่ปุ่นขับรถชิดซ้ายหรือขวา?",en:"Japan drives on which side?",ja:"日本は左側通行？"},ch:{th:["ชิดขวา","ชิดซ้าย","กลางถนน","แล้วแต่"],en:["Right","Left","Center","Varies"],ja:["右側","左側","中央","状況次第"]},ans:1,exp:{th:"ญี่ปุ่นขับชิดซ้าย (左側通行) ผู้ขับนั่งด้านขวา",en:"Japan drives on the left. Driver sits on the right.",ja:"日本は左側通行。運転席は右側。"}},
+  {id:12,cat:"safety",q:{th:"ความเร็วสูงสุดบนทางด่วนในญี่ปุ่นคือเท่าใด?",en:"Max speed on Japanese expressways?",ja:"高速道路の最高速度は？"},ch:{th:["80 กม./ชม.","100 กม./ชม.","120 กม./ชม.","150 กม./ชม."],en:["80","100","120","150"],ja:["80km/h","100km/h","120km/h","150km/h"]},ans:1,exp:{th:"ทางด่วนทั่วไปสูงสุด 100 กม./ชม. บางเส้น 120 กม./ชม.",en:"General limit 100 km/h, some routes 120 km/h.",ja:"一般的な高速道路は100km/h（一部120km/h）。"}},
+  {id:13,cat:"safety",q:{th:"เขตชุมชนไม่มีป้ายกำหนด ความเร็วสูงสุดคือ?",en:"Urban area without signs, speed limit?",ja:"標識がない市街地の最高速度は？"},ch:{th:["30 กม./ชม.","40 กม./ชม.","60 กม./ชม.","80 กม./ชม."],en:["30","40","60","80"],ja:["30km/h","40km/h","60km/h","80km/h"]},ans:2,exp:{th:"เขตชุมชนไม่มีป้าย ขีดจำกัดคือ 60 กม./ชม.",en:"General urban limit: 60 km/h.",ja:"標識がない一般道路は60km/h。"}},
+  {id:14,cat:"safety",q:{th:"ก่อนเปลี่ยนเลนต้องทำอะไรก่อน?",en:"Before changing lanes?",ja:"車線変更前にすべきことは？"},ch:{th:["เร่งเครื่อง","เปิดไฟเลี้ยวและตรวจกระจก","กดแตร","เบรกทันที"],en:["Accelerate","Signal & check mirrors","Honk","Brake"],ja:["加速","合図してミラー確認","クラクション","ブレーキ"]},ans:1,exp:{th:"เปิดไฟเลี้ยวล่วงหน้า 3 วินาที ตรวจกระจกและจุดบอด",en:"Signal 3 sec ahead, check mirrors and blind spots.",ja:"3秒前にウィンカー、ミラーと死角を確認。"}},
+  {id:15,cat:"safety",q:{th:"พบคนข้ามทางม้าลาย ต้องทำอย่างไร?",en:"Pedestrian at crosswalk?",ja:"横断歩道に歩行者がいたら？"},ch:{th:["บีบแตรเตือน","หยุดให้คนข้ามก่อน","ขับผ่านระวัง","รอรถข้างหน้า"],en:["Honk","Stop and yield","Drive carefully","Wait for lead car"],ja:["クラクション","必ず停止","注意して通過","前の車を待つ"]},ans:1,exp:{th:"กฎหมายญี่ปุ่นบังคับหยุดให้คนเดินเท้าข้ามก่อนเสมอ",en:"Law: always stop and yield to pedestrians.",ja:"法律で横断歩道での歩行者優先が義務。"}},
+  {id:16,cat:"safety",q:{th:"โทษสูงสุดของการเมาแล้วขับในญี่ปุ่น?",en:"Max penalty for drunk driving?",ja:"飲酒運転の最高刑罰は？"},ch:{th:["ปรับ 5,000 เยน","จำคุก 5 ปี + ปรับ 1 ล้านเยน","ตักเตือน","พักใบ 1 เดือน"],en:["¥5,000 fine","5yr prison + ¥1M","Warning","Suspended 1 month"],ja:["5,000円","懲役5年＋100万円","警告","1ヶ月停止"]},ans:1,exp:{th:"เมาแล้วขับ: จำคุกสูงสุด 5 ปี หรือปรับ 1,000,000 เยน",en:"Drunk driving: up to 5 yrs prison or ¥1M fine.",ja:"飲酒運転：5年以下の懲役または100万円以下の罰金。"}},
+  {id:17,cat:"safety",q:{th:"ต้องเปิดไฟหน้าเมื่อทัศนวิสัยต่ำกว่ากี่เมตร?",en:"Headlights when visibility below?",ja:"視界が何m以下でライト点灯？"},ch:{th:["50 เมตร","100 เมตร","200 เมตร","500 เมตร"],en:["50m","100m","200m","500m"],ja:["50m","100m","200m","500m"]},ans:2,exp:{th:"บังคับเปิดไฟหน้าเมื่อทัศนวิสัยต่ำกว่า 200 เมตร",en:"Headlights required when visibility < 200m.",ja:"視界200m未満はライト点灯義務。"}},
+  {id:18,cat:"safety",q:{th:"รถฉุกเฉินมีไซเรน ควรทำอย่างไร?",en:"Emergency vehicle with siren?",ja:"緊急車両が来たら？"},ch:{th:["เร่งหนี","ชิดซ้ายและหยุดให้ทาง","บีบแตรบอก","ขับต่อ"],en:["Speed away","Pull left & stop","Honk at others","Continue"],ja:["加速して避ける","左に寄って停止","クラクション","続行"]},ans:1,exp:{th:"ต้องชิดซ้ายสุดและหยุดรถให้รถฉุกเฉินผ่านก่อน",en:"Pull left and stop to yield. Required by law.",ja:"左側に寄って停止し道を譲ること。法律の義務。"}},
+  {id:19,cat:"safety",q:{th:"โทษใช้มือถือขณะขับ (ไม่แฮนด์ฟรี)?",en:"Penalty for handheld phone driving?",ja:"運転中の携帯使用の罰則は？"},ch:{th:["ตักเตือน","ปรับ 1,000 เยน","ปรับสูงสุด 180,000 เยน + ตัด 6 แต้ม","ไม่มีโทษ"],en:["Warning","¥1,000","Up to ¥180,000 + 6 pts","No penalty"],ja:["警告","1,000円","最高18万円＋6点","罰則なし"]},ans:2,exp:{th:"โทษสูงสุด 180,000 เยน ตัดคะแนน 6 แต้ม",en:"Up to ¥180,000 and 6 demerit points.",ja:"最高18万円の罰金と6点の減点。"}},
+  {id:20,cat:"safety",q:{th:"ผู้โดยสารทุกที่นั่งต้องคาดเข็มขัดหรือไม่?",en:"All passengers need seatbelts?",ja:"全乗客のシートベルト着用は義務？"},ch:{th:["คนขับเท่านั้น","คนขับ+หน้า","ทุกคนทุกที่นั่ง","เฉพาะทางด่วน"],en:["Driver only","Driver+front","Everyone all seats","Expressway only"],ja:["運転者のみ","運転者と助手席","全員全席","高速のみ"]},ans:2,exp:{th:"กฎหมายญี่ปุ่นบังคับทุกที่นั่งต้องคาดเข็มขัด",en:"Law requires seatbelts in all seats always.",ja:"一般道・高速問わず全席でシートベルト着用が義務。"}},
+  {id:21,cat:"extra",q:{th:"อายุขั้นต่ำสำหรับใบขับขี่รถยนต์ในญี่ปุ่นคือ?",en:"Minimum age for car license in Japan?",ja:"普通免許の最低年齢は？"},ch:{th:["16 ปี","18 ปี","20 ปี","21 ปี"],en:["16","18","20","21"],ja:["16歳","18歳","20歳","21歳"]},ans:1,exp:{th:"อายุขั้นต่ำสำหรับใบขับขี่รถยนต์ (普通免許) คือ 18 ปี",en:"Minimum age for car license is 18.",ja:"普通免許の最低年齢は18歳。"}},
+  {id:22,cat:"extra",q:{th:"ใบไม้เขียว 若葉マーク บนรถหมายถึงอะไร?",en:"Green leaf 若葉マーク means?",ja:"若葉マークの意味は？"},ch:{th:["รถ Eco","ผู้ขับมือใหม่ (ใบขับขี่ไม่ถึง 1 ปี)","รถไฟฟ้า","รถส่งของ"],en:["Eco car","New driver <1yr","EV","Delivery"],ja:["環境配慮車","初心者1年未満","電気自動車","配送車"]},ans:1,exp:{th:"若葉マーク ต้องติดทั้งหน้าและหลังรถเมื่อถือใบขับขี่ไม่ถึง 1 ปี",en:"Must display front+rear for drivers with <1yr license.",ja:"免許取得1年未満は前後に若葉マークを表示義務。"}},
+  {id:23,cat:"extra",q:{th:"ใบไม้ส้ม もみじマーク หมายถึงอะไร?",en:"Orange leaf もみじマーク means?",ja:"もみじマークの意味は？"},ch:{th:["รถท่องเที่ยว","ผู้ขับสูงอายุ 70 ปีขึ้นไป","รถขนส่งพิเศษ","รถฝึกหัด"],en:["Tourist","Elderly driver 70+","Special transport","Learner"],ja:["観光","高齢運転者70歳以上","特殊輸送","教習車"]},ans:1,exp:{th:"もみじマーク แนะนำสำหรับผู้ขับขี่อายุ 70 ปีขึ้นไป",en:"Recommended for drivers 70+ to alert others.",ja:"70歳以上の高齢運転者に推奨されるマーク。"}},
+  {id:24,cat:"extra",q:{th:"เมื่อผ่านทางรถไฟ (踏切) ต้องทำอะไร?",en:"At railway crossing (踏切)?",ja:"踏切での行動は？"},ch:{th:["ขับผ่านเลยถ้าไม่มีรถไฟ","หยุดก่อนเส้น มองซ้ายขวา แล้วผ่าน","ลดความเร็วแล้วผ่าน","รอไฟเขียว"],en:["Pass if no train","Stop, look, cross","Slow and pass","Wait for green"],ja:["なければ通過","一時停止・確認後通過","徐行して通過","青信号まで待つ"]},ans:1,exp:{th:"บังคับหยุดก่อนเส้นหยุดทุกครั้ง มองซ้ายขวา ห้ามหยุดบนราง",en:"Always stop before the line, look both ways.",ja:"踏切では必ず一時停止し左右確認。"}},
+  {id:25,cat:"extra",q:{th:"ใบขับขี่ญี่ปุ่นต้องต่ออายุทุกกี่ปี?",en:"How often renew Japanese license?",ja:"免許の更新は何年ごと？"},ch:{th:["2 ปี","3 ปี","5 ปี","10 ปี"],en:["2yr","3yr","5yr","10yr"],ja:["2年","3年","5年","10年"]},ans:2,exp:{th:"โดยทั่วไปต้องต่ออายุทุก 5 ปี",en:"Generally every 5 years.",ja:"一般的に5年ごとに更新。"}},
+  {id:26,cat:"extra",q:{th:"สัญญาณมือตำรวจจราจร เทียบกับไฟจราจรแล้ว?",en:"Police signal vs traffic light priority?",ja:"警察官の手信号と信号機どちらが優先？"},ch:{th:["ไฟจราจรสำคัญกว่า","สัญญาณมือตำรวจสำคัญกว่า","เท่ากัน","ขึ้นอยู่กับสถานการณ์"],en:["Traffic light","Police signal","Equal","Situational"],ja:["信号機","警察官","同等","状況次第"]},ans:1,exp:{th:"สัญญาณมือตำรวจมีผลสูงสุด เหนือกว่าสัญญาณไฟ",en:"Police signals override all traffic lights.",ja:"警察官の手信号は信号機より優先される。"}},
+  {id:27,cat:"extra",q:{th:"เมื่อเกิดอุบัติเหตุในญี่ปุ่น โทรหาเบอร์ใด?",en:"Numbers to call in Japan accident?",ja:"事故時の連絡先は？"},ch:{th:["119 อย่างเดียว","110 อย่างเดียว","ทั้ง 110 และ 119","118"],en:["119 only","110 only","Both 110 & 119","118"],ja:["119のみ","110のみ","110と119両方","118"]},ans:2,exp:{th:"ต้องโทรทั้ง 110 (ตำรวจ) และ 119 (รถพยาบาล) ห้ามหนีที่เกิดเหตุ",en:"Call 110 (police) and 119 (ambulance). Never flee.",ja:"110番と119番に通報。現場を離れてはいけない。"}},
+  {id:28,cat:"extra",q:{th:"ห้ามใช้ไฮบีมในระยะเท่าใดจากรถคันอื่น?",en:"Switch to low beam within what distance?",ja:"何m以内でロービームに？"},ch:{th:["50 เมตร","100 เมตร","200 เมตร","500 เมตร"],en:["50m","100m","200m","500m"],ja:["50m","100m","200m","500m"]},ans:2,exp:{th:"ต้องสลับเป็นไฟต่ำเมื่ออยู่ในระยะ 200 เมตร",en:"Switch to low beam within 200m of other vehicles.",ja:"前走車・対向車が200m以内はロービームに。"}},
+  {id:29,cat:"extra",q:{th:"เขตห้ามจอด (駐車禁止) ยังหยุดรับส่งผู้โดยสารได้ไหม?",en:"No-parking zone, stop to drop off OK?",ja:"駐車禁止区域での乗降停車は？"},ch:{th:["ไม่ได้เลย","ได้ ถ้ารับส่งเท่านั้น","ได้ไม่เกิน 5 นาที","ได้ตลอด"],en:["Not at all","Yes, pick-up/drop only","Yes <5min","Yes anytime"],ja:["完全不可","乗降のみ可","5分以内","いつでも可"]},ans:1,exp:{th:"駐車禁止 ยังรับส่งผู้โดยสารได้ แต่ 停車禁止 ห้ามทั้งหมด",en:"No-parking allows brief stops. No-stopping prohibits all.",ja:"駐車禁止では乗降停車は可。停車禁止は一切停車禁止。"}},
+  {id:30,cat:"extra",q:{th:"ระยะหยุดรถที่ 60 กม./ชม. ประมาณเท่าใด?",en:"Stopping distance at 60 km/h?",ja:"60km/hの停止距離は？"},ch:{th:["10 เมตร","20 เมตร","44 เมตร","80 เมตร"],en:["10m","20m","44m","80m"],ja:["10m","20m","44m","80m"]},ans:2,exp:{th:"ที่ 60 กม./ชม. ระยะหยุดรวมประมาณ 44 เมตร",en:"At 60 km/h, total stopping distance ~44m.",ja:"60km/hでの停止距離は約44m。"}},
+];
+
+// ══════════════════════════════════════
+// I18N
+// ══════════════════════════════════════
+const TR = {
+  th:{badge:"🇯🇵 ระบบข้อสอบใบขับขี่ญี่ปุ่น",desc:"ฝึกทำข้อสอบ · สุ่มข้อ · จับเวลา · มีเฉลย",totalQ:"ข้อทั้งหมด",bestScore:"คะแนนสูงสุด",attempts:"ครั้งที่สอบ",selectCat:"เลือกหมวดข้อสอบ",signs:"ป้ายจราจร",safety:"ความปลอดภัย",full:"สอบจริง 30 ข้อ",fullBadge:"สอบจริง",fullCnt:"30 ข้อ · 30 นาที",hist:"ประวัติคะแนน",exp:"คำอธิบาย",prev:"ก่อนหน้า",next:"ถัดไป",submit:"ส่งคำตอบ",ok:"ถูก",ng:"ผิด",time:"เวลา",best:"สูงสุด",review:"ดูเฉลยทั้งหมด",retry:"สอบอีกครั้ง",home:"หน้าหลัก",reviewAll:"เฉลยทั้งหมด",pass:"ผ่าน ✓",fail:"ไม่ผ่าน ✗",noHist:"ยังไม่มีประวัติการสอบ",rankS:"🏆 ระดับ S — ยอดเยี่ยม",rankA:"🥇 ระดับ A — ดีมาก",rankB:"🥈 ระดับ B — ดี",rankC:"🥉 ระดับ C — พอใช้",rankD:"📚 ระดับ D — ต้องฝึกเพิ่ม",catL:{signs:"ป้ายจราจร",safety:"ความปลอดภัย",full:"สอบจริง"},flag:"🇹🇭"},
+  en:{badge:"🇯🇵 Japanese Driving License Exam",desc:"Practice · Randomized · Timed · With Explanations",totalQ:"Total Questions",bestScore:"Best Score",attempts:"Attempts",selectCat:"Select Category",signs:"Road Signs",safety:"Safety Rules",full:"Full Exam 30Q",fullBadge:"Real Exam",fullCnt:"30Q · 30 min",hist:"Recent Scores",exp:"Explanation",prev:"Previous",next:"Next",submit:"Submit",ok:"Correct",ng:"Wrong",time:"Time",best:"Best",review:"Review All",retry:"Retry",home:"Home",reviewAll:"All Answers",pass:"PASS ✓",fail:"FAIL ✗",noHist:"No exam history yet",rankS:"🏆 Rank S — Excellent",rankA:"🥇 Rank A — Very Good",rankB:"🥈 Rank B — Good",rankC:"🥉 Rank C — Fair",rankD:"📚 Rank D — Need Practice",catL:{signs:"Road Signs",safety:"Safety",full:"Full Exam"},flag:"🇬🇧"},
+  ja:{badge:"🇯🇵 運転免許試験システム",desc:"練習・ランダム出題・タイマー・解説付き",totalQ:"問題数",bestScore:"最高点",attempts:"受験回数",selectCat:"カテゴリー選択",signs:"道路標識",safety:"安全運転",full:"本番試験 30問",fullBadge:"本番",fullCnt:"30問 · 30分",hist:"最近のスコア",exp:"解説",prev:"前へ",next:"次へ",submit:"提出",ok:"正解",ng:"不正解",time:"時間",best:"最高点",review:"全問解説を見る",retry:"再挑戦",home:"ホーム",reviewAll:"全問解説",pass:"合格 ✓",fail:"不合格 ✗",noHist:"受験履歴なし",rankS:"🏆 ランクS — 優秀",rankA:"🥇 ランクA — 優良",rankB:"🥈 ランクB — 良好",rankC:"🥉 ランクC — 普通",rankD:"📚 ランクD — 要練習",catL:{signs:"道路標識",safety:"安全運転",full:"本番試験"},flag:"🇯🇵"},
+};
+
+// ══════════════════════════════════════
+// STATE
+// ══════════════════════════════════════
+let lang = localStorage.getItem("jpe_lang") || "th";
+let dark = localStorage.getItem("jpe_dark") !== "0";
+let cat = null, qs = [], idx = 0, answers = [], startMs = 0, elapsed = 0, timeLimit = 0, timer = null;
+
+const t = k => TR[lang][k] || k;
+const $ = id => document.getElementById(id);
+const shuffle = a => [...a].sort(() => Math.random() - .5);
+const fmtTime = s => `${Math.floor(s/60)}:${String(s%60).padStart(2,"0")}`;
+const getHist = () => JSON.parse(localStorage.getItem("jpe_hist") || "[]");
+const saveHist = h => localStorage.setItem("jpe_hist", JSON.stringify(h));
+
+// SFX
+let _ctx = null;
+const actx = () => { if(!_ctx) _ctx = new (window.AudioContext||window.webkitAudioContext)(); return _ctx; };
+const tone = (f,d,t="sine",v=.07) => {
+  try{const c=actx(),o=c.createOscillator(),g=c.createGain();o.connect(g);g.connect(c.destination);
+  o.type=t;o.frequency.value=f;g.gain.setValueAtTime(v,c.currentTime);
+  g.gain.exponentialRampToValueAtTime(.001,c.currentTime+d);o.start();o.stop(c.currentTime+d);}catch(e){}
+};
+const sfx = {
+  click:()=>tone(700,.05),
+  ok:()=>{tone(523,.12);setTimeout(()=>tone(659,.12),90);setTimeout(()=>tone(784,.18),180);},
+  ng:()=>tone(200,.25,"sawtooth",.05),
+  done:()=>[523,587,659,698,784].forEach((f,i)=>setTimeout(()=>tone(f,.18),i*70)),
+};
+
+// ══════════════════════════════════════
+// SCREENS
+// ══════════════════════════════════════
+function show(id) {
+  document.querySelectorAll(".screen").forEach(s => s.classList.remove("on"));
+  $(id).classList.add("on");
+  $(id).scrollTop = 0;
+}
+
+// ══════════════════════════════════════
+// APPLY LANG
+// ══════════════════════════════════════
+function applyLang() {
+  document.documentElement.lang = lang;
+  $("btnLang").textContent = t("flag");
+  $("hBadge").textContent = t("badge");
+  $("hDesc").textContent = t("desc");
+  $("stTotalL").textContent = t("totalQ");
+  $("stBestL").textContent = t("bestScore");
+  $("stAttL").textContent = t("attempts");
+  $("secCat").innerHTML = `<span style="display:none"></span>${t("selectCat")}`;
+  // fix sec-t::before via class — just set text
+  $("secCat").textContent = t("selectCat");
+  $("cSigns").textContent = t("signs");
+  $("cSafety").textContent = t("safety");
+  $("cFull").textContent = t("full");
+  $("fBadge").textContent = t("fullBadge");
+  $("cFullCnt").textContent = t("fullCnt");
+  $("secHist").textContent = t("hist");
+  $("expLbl").textContent = t("exp");
+  $("prevTxt").textContent = t("prev");
+  $("reviewTitleEl").textContent = t("reviewAll");
+  $("rsOkL").textContent = t("ok");
+  $("rsNgL").textContent = t("ng");
+  $("rsTimeL").textContent = t("time");
+  $("rsBestL").textContent = t("best");
+  $("btnReview").textContent = t("review");
+  $("btnRetry").textContent = t("retry");
+  $("btnHome2").textContent = t("home");
+  renderHistory();
+  if(qs.length && cat) renderQ();
+}
+
+// ══════════════════════════════════════
+// THEME
+// ══════════════════════════════════════
+function applyTheme() {
+  document.body.classList.toggle("light", !dark);
+  $("btnTheme").textContent = dark ? "☀️" : "🌙";
+}
+
+// ══════════════════════════════════════
+// HOME
+// ══════════════════════════════════════
+function initHome() {
+  const hist = getHist();
+  const best = hist.length ? Math.max(...hist.map(h=>h.pct)) : null;
+  $("stTotal").textContent = QDB.length;
+  $("stBest").textContent = best !== null ? best+"%" : "--";
+  $("stAtt").textContent = hist.length;
+  $("cSignsCnt").textContent = QDB.filter(q=>q.cat==="signs").length+" ข้อ";
+  $("cSafetyCnt").textContent = QDB.filter(q=>q.cat==="safety").length+" ข้อ";
+  renderHistory();
+}
+
+function renderHistory() {
+  const hist = getHist();
+  const el = $("histList");
+  if (!hist.length) { el.innerHTML = `<div class="empty">${t("noHist")}</div>`; return; }
+  el.innerHTML = [...hist].reverse().slice(0,5).map(h => `
+    <div class="hist-item ${h.pct>=70?"hist-pass":"hist-fail"}">
+      <div><div class="hist-cat">${TR[lang].catL[h.cat]||h.cat}</div><div class="hist-date">${h.date}</div></div>
+      <div style="text-align:right">
+        <div class="hist-pct">${h.pct}%</div>
+        <div class="hist-v ${h.pct>=70?"vpass":"vfail"}">${h.pct>=70?t("pass"):t("fail")}</div>
+      </div>
+    </div>`).join("");
+}
+
+// ══════════════════════════════════════
+// START EXAM
+// ══════════════════════════════════════
+function startExam(category) {
+  sfx.click();
+  cat = category;
+  const timeLimits = {signs:0,safety:0,full:30*60};
+  let pool = category==="full" ? shuffle(QDB) : shuffle(QDB.filter(q=>q.cat===category));
+  const limits = {signs:10,safety:10,full:30};
+  qs = pool.slice(0, limits[category]||10);
+  idx = 0;
+  answers = qs.map(()=>({chosen:null,correct:false}));
+  startMs = Date.now();
+  elapsed = 0;
+  timeLimit = timeLimits[category]||0;
+
+  clearInterval(timer);
+  timer = setInterval(()=>{
+    elapsed = Math.floor((Date.now()-startMs)/1000);
+    if(timeLimit>0){
+      const rem = timeLimit-elapsed;
+      if(rem<=0){clearInterval(timer);endExam();return;}
+      $("timerEl").textContent = fmtTime(rem);
+    } else {
+      $("timerEl").textContent = fmtTime(elapsed);
+    }
+  },500);
+
+  $("examCatLbl").textContent = TR[lang].catL[category];
+  $("liveTot").textContent = qs.length;
+  renderQ();
+  show("s-exam");
+}
+
+// ══════════════════════════════════════
+// RENDER QUESTION
+// ══════════════════════════════════════
+function renderQ() {
+  const q = qs[idx];
+  const a = answers[idx];
+  const choices = q.ch[lang]||q.ch.th;
+  const answered = a.chosen!==null;
+
+  $("qNum").textContent = "Q."+String(idx+1).padStart(2,"0");
+  $("qTxt").textContent = q.q[lang]||q.q.th;
+
+  // choices
+  $("choices").innerHTML = choices.map((c,ci)=>{
+    let cls = "choice";
+    if(answered){
+      if(ci===q.ans) cls+=" c-ok";
+      else if(ci===a.chosen) cls+=" c-ng";
+      else cls+=" c-dim";
+    }
+    return `<button class="${cls}" ${answered?"disabled":""} onclick="handleAns(${ci})">${c}</button>`;
+  }).join("");
+
+  // explanation
+  const ep = $("expPanel");
+  if(answered){
+    $("expIco").className = "exp-ico "+(a.correct?"ico-ok":"ico-ng");
+    $("expIco").textContent = a.correct?"✓":"✗";
+    $("expLbl").textContent = t("exp");
+    $("expTxt").textContent = q.exp[lang]||q.exp.th;
+    ep.classList.add("on");
+  } else {
+    ep.classList.remove("on");
+  }
+
+  // progress
+  const pct = ((idx+1)/qs.length)*100;
+  $("progFill").style.width = pct+"%";
+  $("progLbl").textContent = (idx+1)+" / "+qs.length;
+
+  // live score
+  $("liveScore").textContent = answers.filter(a=>a.correct).length;
+
+  // prev btn
+  $("btnPrev").disabled = idx===0;
+
+  // next btn
+  const isLast = idx===qs.length-1;
+  const btn = $("btnNext");
+  if(isLast && answered){
+    btn.className = "nav-btn nav-next nav-submit";
+    btn.innerHTML = `<span>${t("submit")}</span>`;
+  } else {
+    btn.className = "nav-btn nav-next";
+    btn.innerHTML = `<span id="nextTxt">${t("next")}</span><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="9,18 15,12 9,6"/></svg>`;
+  }
+
+  // dots
+  const dotsEl = $("dotsEl");
+  if(qs.length<=12){
+    dotsEl.innerHTML = answers.map((a,i)=>{
+      let cls="dot";
+      if(i===idx) cls+=" dot-cur";
+      else if(a.chosen!==null) cls+=(a.correct?" dot-ok":" dot-ng");
+      return `<span class="${cls}" onclick="jumpTo(${i})"></span>`;
+    }).join("");
+  } else {
+    dotsEl.innerHTML = `<span class="dot-count">${idx+1}/${qs.length}</span>`;
+  }
+}
+
+// ══════════════════════════════════════
+// ANSWER
+// ══════════════════════════════════════
+function handleAns(ci) {
+  if(answers[idx].chosen!==null) return;
+  const correct = ci===qs[idx].ans;
+  answers[idx] = {chosen:ci, correct};
+  if(correct) sfx.ok(); else sfx.ng();
+  renderQ();
+  // auto-advance
+  if(idx<qs.length-1){
+    setTimeout(()=>{ if(answers[idx].chosen!==null && idx<qs.length-1){idx++;renderQ();} },1400);
+  }
+}
+
+function navPrev(){sfx.click();if(idx>0){idx--;renderQ();}}
+function navNext(){
+  sfx.click();
+  const isLast=idx===qs.length-1;
+  const answered=answers[idx].chosen!==null;
+  if(isLast&&answered){endExam();}
+  else if(!isLast){idx++;renderQ();}
+}
+function jumpTo(i){sfx.click();idx=i;renderQ();}
+
+// ══════════════════════════════════════
+// END EXAM
+// ══════════════════════════════════════
+function endExam(){
+  clearInterval(timer);
+  sfx.done();
+  const correct=answers.filter(a=>a.correct).length;
+  const total=qs.length;
+  const pct=Math.round((correct/total)*100);
+  const e=Math.floor((Date.now()-startMs)/1000);
+  const now=new Date();
+  const dateStr=`${now.getFullYear()}/${String(now.getMonth()+1).padStart(2,"0")}/${String(now.getDate()).padStart(2,"0")}`;
+  const hist=getHist();
+  hist.push({cat,pct,correct,total,elapsed:e,date:dateStr});
+  if(hist.length>20)hist.shift();
+  saveHist(hist);
+  elapsed=e;
+
+  const pass=pct>=70;
+  const circ=326.73;
+  const offset=circ-(circ*pct/100);
+  $("resPct").textContent=pct+"%";
+  $("resVerd").textContent=pass?t("pass"):t("fail");
+  $("resVerd").className="ring-verd "+(pass?"verd-pass":"verd-fail");
+  const rf=$("ringFg");
+  rf.style.stroke=pass?"#00ff88":"#ff3366";
+  rf.style.strokeDashoffset=circ; // reset
+  setTimeout(()=>rf.style.strokeDashoffset=offset,50);
+
+  const best=Math.max(...getHist().map(h=>h.pct));
+  const rankKey=pct>=95?"rankS":pct>=85?"rankA":pct>=75?"rankB":pct>=65?"rankC":"rankD";
+  $("resRank").textContent=t(rankKey);
+  $("rsOk").textContent=correct;
+  $("rsNg").textContent=total-correct;
+  $("rsTime").textContent=fmtTime(e);
+  $("rsBest").textContent=best+"%";
+  $("btnReview").textContent=t("review");
+  $("btnRetry").textContent=t("retry");
+  $("btnHome2").textContent=t("home");
+  show("s-result");
+}
+
+// ══════════════════════════════════════
+// REVIEW
+// ══════════════════════════════════════
+function goReview(){
+  sfx.click();
+  $("reviewTitleEl").textContent=t("reviewAll");
+  $("reviewList").innerHTML=qs.map((q,i)=>{
+    const a=answers[i]||{chosen:null,correct:false};
+    const choices=q.ch[lang]||q.ch.th;
+    return `
+    <div class="rv-item ${a.correct?"rv-ok":"rv-ng"}">
+      <div class="rv-qrow">
+        <span class="rv-qnum">Q.${String(i+1).padStart(2,"0")}</span>
+        <div class="rv-badge ${a.correct?"rb-ok":"rb-ng"}">${a.correct?"✓":"✗"}</div>
+      </div>
+      <div class="rv-qt">${q.q[lang]||q.q.th}</div>
+      <div class="rv-choices">
+        ${choices.map((c,ci)=>`<div class="rv-choice${ci===q.ans?" rv-ok-c":ci===a.chosen&&ci!==q.ans?" rv-ng-c":""}">${c}</div>`).join("")}
+      </div>
+      <div class="rv-exp"><span class="rv-exp-l">${t("exp")}:</span>${q.exp[lang]||q.exp.th}</div>
+    </div>`;
+  }).join("");
+  show("s-review");
+}
+
+function retryExam(){sfx.click();startExam(cat);}
+function goHome(){sfx.click();clearInterval(timer);initHome();show("s-home");}
+
+// ══════════════════════════════════════
+// LANG MODAL
+// ══════════════════════════════════════
+function setLang(l){
+  sfx.click();lang=l;localStorage.setItem("jpe_lang",l);
+  closeLang();applyLang();initHome();
+}
+function closeLang(){$("langModal").classList.remove("on");}
+
+// ══════════════════════════════════════
+// INIT
+// ══════════════════════════════════════
+$("btnLang").onclick=()=>{sfx.click();$("langModal").classList.add("on");};
+$("btnTheme").onclick=()=>{
+  sfx.click();dark=!dark;
+  localStorage.setItem("jpe_dark",dark?"1":"0");
+  applyTheme();
+};
+
+applyTheme();
+applyLang();
+initHome();
+</script>
+
+</body>
+</html>
